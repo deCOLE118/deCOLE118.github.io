@@ -5,3 +5,6 @@ dist/
 *.log
 .env
 .env.*
+
+# local-only content editor
+content-editor.html

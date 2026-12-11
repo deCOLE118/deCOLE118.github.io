@@ -1,8 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { content } from '../../lib/content';
 import { site } from '../../lib/site';
-
-/* TODO: 用户提供关于页内容后，替换下面的正文。 */
 ---
 
 <BaseLayout title="关于" description="关于 deCOLE 和他的博客" active="about">
@@ -17,14 +16,12 @@ import { site } from '../../lib/site';
       />
       <div>
         <h1 class="profile__title" id="about-title">关于</h1>
-        <p class="profile__sub">{site.author} · WEB 安全爱好者</p>
+        {content.about.sub && <p class="profile__sub">{content.about.sub}</p>}
       </div>
     </section>
 
     <div class="prose">
-      <p>
-        这里是 deCOLE 的个人博客，用来记录 WEB 安全、渗透测试与漏洞学习中的笔记和思考。
-      </p>
+      {content.about.intro && <p>{content.about.intro}</p>}
 
       <h2>信息</h2>
       <ul>
@@ -35,17 +32,27 @@ import { site } from '../../lib/site';
         <li>订阅：<a href="/rss.xml">RSS</a></li>
       </ul>
 
-      <h2>研究方向</h2>
-      <ul>
-        <li>WEB 安全</li>
-        <li>渗透测试</li>
-        <li>漏洞学习</li>
-      </ul>
+      {
+        content.about.directions.length > 0 && (
+          <>
+            <h2>研究方向</h2>
+            <ul>
+              {content.about.directions.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </>
+        )
+      }
 
-      <h2>说明</h2>
-      <p>
-        本站刚刚完成改版，目前使用 Astro 构建。文章内容会陆续补充。
-      </p>
+      {
+        content.about.note && (
+          <>
+            <h2>说明</h2>
+            <p>{content.about.note}</p>
+          </>
+        )
+      }
     </div>
   </div>
 </BaseLayout>

@@ -1,18 +1,27 @@
 ---
+import { content } from '../lib/content';
 import { site } from '../lib/site';
 
 const year = new Date().getFullYear();
+const copyright =
+  site.startYear === year ? `© ${year} ${site.author}` : `© ${site.startYear}–${year} ${site.author}`;
 ---
 
 <footer class="footer">
   <div class="footer__inner">
-    <p>© {site.startYear}–{year} {site.author}</p>
+    <p>{copyright}</p>
     <p class="footer__links">
       <a href={site.github} target="_blank" rel="noreferrer">GitHub</a>
       <span aria-hidden="true">·</span>
       <a href="/rss.xml">RSS</a>
-      <span aria-hidden="true">·</span>
-      <span>Powered by Astro</span>
+      {
+        content.footer.suffix && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{content.footer.suffix}</span>
+          </>
+        )
+      }
     </p>
   </div>
 </footer>
