@@ -1,0 +1,70 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, readingTime } from '../lib/posts';
+
+/**
+ * 文章路由。默认 URL 为 /posts/<id>/；frontmatter 里给了 slug 时，
+ * 会按 slug 生成 URL，例如 slug: 2025/03/18/标题 可保留旧 Hexo 链接。
+ */
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+
+  return posts.map((post) => ({
+    params: {
+      path: post.data.slug?.replace(/^\/+|\/+$/g, '') ?? `posts/${post.id}`,
+    },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description ?? post.data.title}
+  active="articles"
+  ogType="article"
+>
+  <article class="article">
+    <header class="article__head">
+      <p class="article__eyebrow"><a href="/articles/">文章</a></p>
+      <h1 class="article__title">{post.data.title}</h1>
+      <div class="article__meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        {
+          post.data.updated && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>更新于 {formatDate(post.data.updated)}</span>
+            </>
+          )
+        }
+        <span aria-hidden="true">·</span>
+        <span>{readingTime(post.body)} 分钟阅读</span>
+        {post.data.tags.map((tag) => (
+          <a class="chip" href={`/tags/${encodeURIComponent(tag)}/`}>
+            {tag}
+          </a>
+        ))}
+      </div>
+    </header>
+
+    <hr class="article__divider" />
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="article__foot">
+      <a href="/articles/">← 返回文章列表</a>
+    </footer>
+  </article>
+</BaseLayout>

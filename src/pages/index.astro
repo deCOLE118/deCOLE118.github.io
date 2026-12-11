@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { site } from '../lib/site';
+---
+
+<BaseLayout active="home">
+  <div class="narrow">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="hero__eyebrow">deCOLE's Blog</p>
+      <h1 class="hero__title" id="hero-title">deCOLE</h1>
+      <p class="hero__lead">{site.description}</p>
+      <p class="hero__desc">
+        这里记录 WEB 安全、渗透测试与漏洞学习中的笔记和思考。新站正在改版中，文章会陆续补充。
+      </p>
+      <ul class="hero__facts">
+        <li>
+          <span class="k">方向</span>
+          <span>WEB 安全 · 渗透测试 · 漏洞学习</span>
+        </li>
+        <li>
+          <span class="k">GitHub</span>
+          <a href={site.github} target="_blank" rel="noreferrer">@deCOLE118</a>
+        </li>
+        <li>
+          <span class="k">订阅</span>
+          <a href="/rss.xml">RSS</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="recent-posts">
+      <div class="section__head">
+        <h2 id="recent-posts">最近文章</h2>
+        <a class="section__more" href="/articles/">全部文章 →</a>
+      </div>
+      <EmptyState
+        title="还没有发布文章"
+        description="新站样式已经就绪，文章内容会陆续补充。"
+      />
+    </section>
+  </div>
+</BaseLayout>

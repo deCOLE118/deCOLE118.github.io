@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../lib/site';
+
+/* TODO: 用户提供关于页内容后，替换下面的正文。 */
+---
+
+<BaseLayout title="关于" description="关于 deCOLE 和他的博客" active="about">
+  <div class="narrow">
+    <section class="profile" aria-labelledby="about-title">
+      <img
+        class="profile__avatar"
+        src={site.avatar}
+        alt="deCOLE 的头像"
+        width="72"
+        height="72"
+      />
+      <div>
+        <h1 class="profile__title" id="about-title">关于</h1>
+        <p class="profile__sub">{site.author} · WEB 安全爱好者</p>
+      </div>
+    </section>
+
+    <div class="prose">
+      <p>
+        这里是 deCOLE 的个人博客，用来记录 WEB 安全、渗透测试与漏洞学习中的笔记和思考。
+      </p>
+
+      <h2>信息</h2>
+      <ul>
+        <li>作者：{site.author}</li>
+        <li>
+          GitHub：<a href={site.github} target="_blank" rel="noreferrer">{site.github.replace('https://github.com/', '@')}</a>
+        </li>
+        <li>订阅：<a href="/rss.xml">RSS</a></li>
+      </ul>
+
+      <h2>研究方向</h2>
+      <ul>
+        <li>WEB 安全</li>
+        <li>渗透测试</li>
+        <li>漏洞学习</li>
+      </ul>
+
+      <h2>说明</h2>
+      <p>
+        本站刚刚完成改版，目前使用 Astro 构建。文章内容会陆续补充。
+      </p>
+    </div>
+  </div>
+</BaseLayout>

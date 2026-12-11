@@ -1,0 +1,18 @@
+---
+import { site } from '../lib/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="footer__inner">
+    <p>© {site.startYear}–{year} {site.author}</p>
+    <p class="footer__links">
+      <a href={site.github} target="_blank" rel="noreferrer">GitHub</a>
+      <span aria-hidden="true">·</span>
+      <a href="/rss.xml">RSS</a>
+      <span aria-hidden="true">·</span>
+      <span>Powered by Astro</span>
+    </p>
+  </div>
+</footer>

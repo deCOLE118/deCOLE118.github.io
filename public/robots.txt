@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://decole118.github.io/sitemap-index.xml

@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { sortedPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+
+  return tags.map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: sortedPosts(posts.filter((post) => post.data.tags.includes(tag))),
+    },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: CollectionEntry<'posts'>[];
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`标签：${tag}`} description={`标签 ${tag} 下的全部文章`} active="tags">
+  <div class="narrow">
+    <header class="page-head">
+      <h1>标签：{tag}</h1>
+      <span class="page-head__meta">{posts.length} 篇</span>
+    </header>
+    <p class="page-sub">
+      <a href="/tags/">← 返回全部标签</a>
+    </p>
+
+    {
+      posts.length ? (
+        <PostList posts={posts} />
+      ) : (
+        <EmptyState title="这个标签下还没有文章" description="稍后再来看看吧。" />
+      )
+    }
+  </div>
+</BaseLayout>

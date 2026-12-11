@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { formatMonthDay, postHref, sortedPosts } from '../../lib/posts';
+
+const posts = sortedPosts(await getCollection('posts', ({ data }) => !data.draft));
+
+const groups = new Map<number, CollectionEntry<'posts'>[]>();
+for (const post of posts) {
+  const year = post.data.date.getUTCFullYear();
+  const list = groups.get(year) ?? [];
+  list.push(post);
+  groups.set(year, list);
+}
+---
+
+<BaseLayout title="归档" description="按年份浏览 deCOLE 的文章" active="archive">
+  <div class="narrow">
+    <header class="page-head">
+      <h1>归档</h1>
+      <span class="page-head__meta">{posts.length} 篇</span>
+    </header>
+    <p class="page-sub">按时间顺序整理的全部文章。</p>
+
+    {
+      groups.size ? (
+        [...groups.entries()].map(([year, items]) => (
+          <section class="archive__group" aria-labelledby={`year-${year}`}>
+            <h2 class="archive__year" id={`year-${year}`}>
+              {year}
+            </h2>
+            <ul class="archive__list">
+              {items.map((post) => (
+                <li>
+                  <time datetime={post.data.date.toISOString()}>
+                    {formatMonthDay(post.data.date)}
+                  </time>
+                  <a href={postHref(post)}>{post.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      ) : (
+        <EmptyState
+          title="还没有可以归档的文章"
+          description="文章发布后，这里会按年份自动整理。"
+        />
+      )
+    }
+  </div>
+</BaseLayout>

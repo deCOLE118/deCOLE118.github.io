@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = '暂无内容',
+  description = '这里还没有内容，稍后再来看看吧。',
+} = Astro.props;
+---
+
+<div class="empty">
+  <span class="empty__icon"><Icon name="inbox" size={40} /></span>
+  <p class="empty__title">{title}</p>
+  <p class="empty__desc">{description}</p>
+</div>

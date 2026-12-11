@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import PostList from '../../components/PostList.astro';
+import { sortedPosts } from '../../lib/posts';
+
+const posts = sortedPosts(await getCollection('posts', ({ data }) => !data.draft));
+---
+
+<BaseLayout title="文章" description="deCOLE 的文章列表" active="articles">
+  <div class="narrow">
+    <header class="page-head">
+      <h1>文章</h1>
+      <span class="page-head__meta">{posts.length} 篇</span>
+    </header>
+    <p class="page-sub">记录学习过程中的笔记、总结与思考。</p>
+
+    {
+      posts.length ? (
+        <PostList posts={posts} />
+      ) : (
+        <EmptyState
+          title="还没有发布文章"
+          description="新站样式已经就绪，文章内容会陆续补充。"
+        />
+      )
+    }
+  </div>
+</BaseLayout>

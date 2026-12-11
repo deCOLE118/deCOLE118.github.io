@@ -1,0 +1,140 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog class="search" id="search-dialog" aria-label="站内搜索">
+  <div class="search__panel">
+    <div class="search__field">
+      <Icon name="search" size={20} />
+      <input
+        id="search-input"
+        type="search"
+        placeholder="搜索文章标题、摘要或标签…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="搜索关键词"
+      />
+      <kbd class="search__kbd">Esc</kbd>
+    </div>
+    <div class="search__results" data-search-results>
+      <p class="search__hint">输入关键词开始搜索</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('search-dialog');
+  const input = document.getElementById('search-input');
+  const results = document.querySelector('[data-search-results]');
+
+  if (dialog && input && results) {
+    let indexPromise = null;
+
+    const loadIndex = () => {
+      if (!indexPromise) {
+        indexPromise = fetch('/search-index.json')
+          .then((response) => (response.ok ? response.json() : []))
+          .catch(() => []);
+      }
+      return indexPromise;
+    };
+
+    const hint = (text) => {
+      const p = document.createElement('p');
+      p.className = 'search__hint';
+      p.textContent = text;
+      return p;
+    };
+
+    const renderResults = (items, query) => {
+      results.replaceChildren();
+      const q = query.trim().toLowerCase();
+
+      if (!q) {
+        results.append(hint('输入关键词开始搜索'));
+        return;
+      }
+
+      if (!items.length) {
+        results.append(hint('暂无可搜索的内容'));
+        return;
+      }
+
+      const matches = items.filter((item) =>
+        [item.title, item.description, ...(item.tags || [])]
+          .join(' ')
+          .toLowerCase()
+          .includes(q),
+      );
+
+      if (!matches.length) {
+        results.append(hint(`没有找到与“${query.trim()}”相关的内容`));
+        return;
+      }
+
+      matches.slice(0, 12).forEach((item) => {
+        const link = document.createElement('a');
+        link.className = 'search__result';
+        link.href = item.href;
+
+        const title = document.createElement('span');
+        title.className = 'search__result-title';
+        title.textContent = item.title;
+        link.append(title);
+
+        if (item.description) {
+          const desc = document.createElement('span');
+          desc.className = 'search__result-desc';
+          desc.textContent = item.description;
+          link.append(desc);
+        }
+
+        if (item.tags && item.tags.length) {
+          const tags = document.createElement('span');
+          tags.className = 'search__result-tags';
+          item.tags.forEach((tag) => {
+            const chip = document.createElement('span');
+            chip.className = 'chip';
+            chip.textContent = tag;
+            tags.append(chip);
+          });
+          link.append(tags);
+        }
+
+        results.append(link);
+      });
+    };
+
+    const openSearch = async () => {
+      if (!dialog.open) dialog.showModal();
+      input.value = '';
+      const items = await loadIndex();
+      renderResults(items, '');
+      window.setTimeout(() => input.focus(), 30);
+    };
+
+    document.querySelectorAll('[data-search-open]').forEach((button) => {
+      button.addEventListener('click', openSearch);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        openSearch();
+      }
+    });
+
+    input.addEventListener('input', async () => {
+      const items = await loadIndex();
+      renderResults(items, input.value);
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+      input.value = '';
+    });
+  }
+</script>
