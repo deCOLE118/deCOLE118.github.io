@@ -21,7 +21,15 @@ import { site } from '../../lib/site';
     </section>
 
     <div class="prose">
-      {content.about.intro && <p>{content.about.intro}</p>}
+      {
+        content.about.intro && (
+          <div class="about-intro">
+            {content.about.intro.split(/\n\s*\n/).map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        )
+      }
 
       <h2>信息</h2>
       <ul>
